@@ -4,15 +4,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXORA | Analytics Platform</title>
+
+    <title>NEXORA | Analytics Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <h1>Welcome to NEXORA</h1>
+    <div class="dashboard-container">
 
-    <p>Your E-commerce Data Analytics Platform</p>
+        <!-- Sidebar -->
+        <aside class="sidebar">
 
-    <p>Transforming raw data into meaningful insights.</p>
+            <div class="logo">
+                <h2>NEXORA</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-link active">Dashboard</a>
+                <a href="#" class="nav-link">Analytics</a>
+                <a href="#" class="nav-link">Products</a>
+                <a href="#" class="nav-link">Customers</a>
+                <a href="#" class="nav-link">Sales</a>
+                <a href="#" class="nav-link">Reports</a>
+                <a href="#" class="nav-link">Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>NEXORA Analytics</p>
+                <span>Version 1.0</span>
+            </div>
+
+        </aside>
+
+        <!-- Main Dashboard -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <h3>Dashboard</h3>
+                <div class="user-profile">
+                    <span>Admin</span>
+                </div>
+            </header>
+
+            <section class="dashboard-content">
+                <h1>Welcome to NEXORA</h1>
+                <p>Your E-commerce Data Analytics Platform.</p>
+            </section>
+
+        </main>
+
+    </div>
 
 </body>
 </html>

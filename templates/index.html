@@ -41,21 +41,113 @@
         <!-- Main Dashboard -->
         <main class="main-content">
 
-            <header class="topbar">
-                <h3>Dashboard</h3>
-                <div class="user-profile">
-                    <span>Admin</span>
-                </div>
-            </header>
+            
+    <header class="topbar">
 
-            <section class="dashboard-content">
-                <h1>Welcome to NEXORA</h1>
-                <p>Your E-commerce Data Analytics Platform.</p>
-            </section>
+        <div class="page-title">
+            <h3>Dashboard</h3>
+            <p>Welcome back, Admin</p>
+        </div>
+
+        <div class="topbar-actions">
+
+            <div class="search-box">
+                <input type="text" placeholder="Search analytics...">
+            </div>
+
+            <button class="notification-btn" aria-label="Notifications">
+                ♧
+            </button>
+
+            <div class="user-profile">
+                <div class="avatar">A</div>
+                <div class="user-info">
+                    <strong>Admin</strong>
+                    <span>Administrator</span>
+                </div>
+            </div>
+
+        </div>
+
+    </header>
+  
+
+            
+        <section class="dashboard-content">
+
+            <div class="content-heading">
+                <div>
+                    <h1>Overview</h1>
+                    <p>Here's what's happening with your business today.</p>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+
+                <div class="kpi-card">
+                    <p class="kpi-title">Total Revenue</p>
+                    <h2>₹{{ "{:,.2f}".format(metrics.total_revenue) }}</h2>
+                    <span class="kpi-change positive">↑ 12.5% from last month</span>
+                </div>
+
+                <div class="kpi-card">
+                    <p class="kpi-title">Total Orders</p>
+                    <h2>{{ "{:,}".format(metrics.total_orders) }}</h2>
+                    <span class="kpi-change positive">↑ 8.2% from last month</span>
+                </div>
+
+                <div class="kpi-card">
+                    <p class="kpi-title">Total Customers</p>
+                    <h2>{{ "{:,}".format(metrics.total_customers) }}</h2>
+                    <span class="kpi-change positive">↑ 6.4% from last month</span>
+                </div>
+
+                <div class="kpi-card">
+                    <p class="kpi-title">Total Products</p>
+                    <h2>{{ "{:,}".format(metrics.total_products) }}</h2>
+                    <span class="kpi-change positive"></span>
+                </div>
+
+            </div>
+
+            <!-- Sales Analytics Charts -->
+                <div class="charts-grid">
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Revenue Overview</h3>
+                            <span>Monthly Performance</span>
+                        </div>
+                        <div class="chart-container">
+    <canvas id="revenueChart"></canvas>
+</div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Order Trends</h3>
+                            <span>Monthly Orders</span>
+                        </div>
+                        <div class="chart-container">
+    <canvas id="ordersChart"></canvas>
+</div>
+                    </div>
+
+                </div>
+
+        </section>
+
 
         </main>
 
     </div>
+
+    <!-- Chart.js library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- NEXORA chart logic -->
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 
 </body>
 </html>

@@ -1,0 +1,137 @@
+
+import pandas as pd
+from ..database import SessionLocal
+from ..models import SalesRecord
+
+
+def extract_csv(file_path):
+
+    try:
+        # Read CSV file using Pandas
+        data = pd.read_csv(file_path)
+
+        # Check whether the CSV is empty
+        if data.empty:
+            raise ValueError("The uploaded CSV file is empty.")
+
+        return data
+
+    except pd.errors.EmptyDataError:
+        raise ValueError("The uploaded CSV file is empty.")
+
+    except pd.errors.ParserError:
+        raise ValueError("Unable to read the CSV file. Please check its format.")
+
+
+
+def transform_data(data):
+
+    # Create a copy to protect the original data
+    data = data.copy()
+
+    # Standardize column names
+    data.columns = (
+        data.columns
+        .str.strip()
+        .str.lower()
+        .str.replace(" ", "_")
+    )
+
+    # Remove completely empty rows
+    data = data.dropna(how="all")
+
+    # Remove duplicate rows
+    data = data.drop_duplicates()
+
+    # Remove extra spaces from text values
+    for column in data.select_dtypes(include="object").columns:
+        data[column] = data[column].str.strip()
+
+    return data
+
+
+
+def validate_data(data):
+
+    required_columns = [
+        "product_name",
+        "quantity",
+        "price"
+    ]
+
+    # Check required columns
+    missing_columns = [
+        column for column in required_columns
+        if column not in data.columns
+    ]
+
+    if missing_columns:
+        raise ValueError(
+            f"Missing required columns: {missing_columns}"
+        )
+
+    # Convert numeric columns
+    data["quantity"] = pd.to_numeric(
+        data["quantity"], errors="coerce"
+    )
+
+    data["price"] = pd.to_numeric(
+        data["price"], errors="coerce"
+    )
+
+    # Check invalid values
+    if data[required_columns].isnull().any().any():
+        raise ValueError(
+            "Some required fields contain missing or invalid values."
+        )
+    if data["product_name"].str.strip().eq("").any():
+        raise ValueError("Product name cannot be empty.")
+
+    if (data["quantity"] <= 0).any():
+        raise ValueError("Quantity must be greater than zero.")
+
+    if (data["price"] <= 0).any():
+        raise ValueError("Price must be greater than zero.")
+
+    return data
+
+
+def process_csv(file_path):
+
+    # Step 1: Extract data
+    data = extract_csv(file_path)
+
+    # Step 2: Transform data
+    data = transform_data(data)
+
+    # Step 3: Validate data
+    data = validate_data(data)
+
+    return data
+
+def load_sales_data(data):
+
+    session = SessionLocal()
+
+    try:
+        for _, row in data.iterrows():
+
+            record = SalesRecord(
+                product_name=row["product_name"],
+                quantity=int(row["quantity"]),
+                price=float(row["price"]),
+                total_amount=float(row["quantity"] * row["price"])
+            )
+
+            session.add(record)
+
+        session.commit()
+
+        return len(data)
+
+    except Exception:
+        session.rollback()
+        raise
+
+    finally:
+        session.close()

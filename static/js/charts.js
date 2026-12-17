@@ -1,17 +1,22 @@
-// NEXORA - Revenue Overview
+const monthlyDataElement = document.getElementById("monthly-data");
 
+const monthlyData = JSON.parse(
+    monthlyDataElement.dataset.monthly
+);
+
+// NEXORA - Revenue Overview
 const revenueCanvas = document.getElementById("revenueChart");
 
 new Chart(revenueCanvas, {
     type: "line",
 
     data: {
-        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+        labels: monthlyData.map(item => item.month),
 
         datasets: [{
             label: "Monthly Revenue",
 
-            data: [12000, 18000, 15000, 24000, 21000, 30000],
+            data: monthlyData.map(item => item.revenue),
 
             borderColor: "#C47C51",
             backgroundColor: "rgba(196, 124, 81, 0.1)",
@@ -38,12 +43,12 @@ new Chart(ordersCanvas, {
     type: "bar",
 
     data: {
-        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+        labels: monthlyData.map(item => item.month),
 
         datasets: [{
             label: "Monthly Orders",
 
-            data: [120, 180, 150, 240, 210, 300],
+            data: monthlyData.map(item => item.orders),
 
             backgroundColor: "#C47C51",
             borderRadius: 5,

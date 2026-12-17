@@ -1,10 +1,15 @@
 from sqlalchemy import func
 from .database import SessionLocal
-from flask import Flask, render_template
+from flask import Flask, render_template, request, redirect, url_for, flash
 from dotenv import load_dotenv
 import os
 from .database import Base, engine
 from . import models
+import os
+from werkzeug.utils import secure_filename
+
+from .etl.csv_processor import process_csv, load_sales_data
+
 def create_app():
     load_dotenv()
 
@@ -20,16 +25,75 @@ def create_app():
     # Create all database tables
     Base.metadata.create_all(bind=engine)
 
-    from .services.analytics import get_dashboard_metrics
+    from .services.analytics import (
+    get_dashboard_metrics,
+    get_monthly_analytics
+)
 
     @app.route("/")
     def home():
         metrics = get_dashboard_metrics()
-        return render_template("index.html", metrics=metrics)
+        monthly_data = get_monthly_analytics()
+
+        return render_template(
+            "index.html",
+            metrics=metrics,
+            monthly_data=monthly_data
+    )
 
     app.config["SECRET_KEY"] = os.getenv(
         "SECRET_KEY",
         "nexora-development-key"
     )
 
+
+
+    @app.route("/upload", methods=["POST"])
+    def upload_csv():
+
+        file = request.files.get("file")
+
+        # Check whether a file was selected
+        if not file or file.filename == "":
+            flash("Please select a CSV file.")
+            return redirect(url_for("home"))
+
+        # Check file extension
+        if not file.filename.lower().endswith(".csv"):
+            flash("Only CSV files are allowed.")
+            return redirect(url_for("home"))
+
+        try:
+            # Create upload folder
+            project_root = os.path.abspath(
+                os.path.join(os.path.dirname(__file__), "..")
+            )
+
+            upload_folder = os.path.join(
+                project_root, "data", "uploads"
+            )
+
+            os.makedirs(upload_folder, exist_ok=True)
+
+            # Save uploaded file safely
+            filename = secure_filename(file.filename)
+            file_path = os.path.join(upload_folder, filename)
+
+            file.save(file_path)
+
+            # Run ETL pipeline
+            data = process_csv(file_path)
+
+            # Save processed records into SQLite
+            records_inserted = load_sales_data(data)
+
+            flash(
+                f"Successfully imported {records_inserted} sales records!"
+            )
+
+        except Exception as error:
+            flash(f"Upload failed: {error}")
+
+        return redirect(url_for("home"))
+    
     return app

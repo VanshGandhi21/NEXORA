@@ -35,3 +35,32 @@ def get_dashboard_metrics():
 
     finally:
         session.close()
+
+def get_monthly_analytics():
+
+    session = SessionLocal()
+
+    try:
+        results = session.query(
+            func.strftime("%Y-%m", Order.order_date).label("month"),
+            func.sum(Order.total_amount).label("revenue"),
+            func.count(Order.id).label("orders")
+        ).filter(
+            Order.status == "completed"
+        ).group_by(
+            func.strftime("%Y-%m", Order.order_date)
+        ).order_by(
+            func.strftime("%Y-%m", Order.order_date)
+        ).all()
+
+        return [
+            {
+                "month": row.month,
+                "revenue": round(row.revenue or 0, 2),
+                "orders": row.orders
+            }
+            for row in results
+        ]
+
+    finally:
+        session.close()

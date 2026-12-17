@@ -146,6 +146,11 @@
     <!-- Chart.js library -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+<div id="monthly-data"
+     data-monthly='{{ monthly_data | tojson }}'
+     hidden>
+</div>
+
 <!-- NEXORA chart logic -->
 <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 

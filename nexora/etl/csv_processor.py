@@ -1,8 +1,8 @@
 
 import pandas as pd
+import hashlib
 from ..database import SessionLocal
-from ..models import SalesRecord
-
+from ..models import SalesRecord, ImportBatch
 
 def extract_csv(file_path):
 
@@ -109,11 +109,38 @@ def process_csv(file_path):
 
     return data
 
-def load_sales_data(data):
+def calculate_file_hash(file_path):
+
+    sha256 = hashlib.sha256()
+
+    with open(file_path, "rb") as file:
+
+        for chunk in iter(lambda: file.read(4096), b""):
+            sha256.update(chunk)
+
+    return sha256.hexdigest()
+
+
+
+def load_sales_data(data, file_path, filename):
 
     session = SessionLocal()
 
     try:
+        # Generate file fingerprint
+        file_hash = calculate_file_hash(file_path)
+
+        # Check whether this file was already imported
+        existing_batch = session.query(ImportBatch).filter_by(
+            file_hash=file_hash
+        ).first()
+
+        if existing_batch:
+            raise ValueError(
+                "This CSV file has already been imported."
+            )
+
+        # Insert sales records
         for _, row in data.iterrows():
 
             record = SalesRecord(
@@ -125,6 +152,14 @@ def load_sales_data(data):
 
             session.add(record)
 
+        # Track the imported file
+        batch = ImportBatch(
+            file_hash=file_hash,
+            filename=filename,
+            records_imported=len(data)
+        )
+
+        session.add(batch)
         session.commit()
 
         return len(data)

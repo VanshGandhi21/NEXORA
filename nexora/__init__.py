@@ -55,12 +55,12 @@ def create_app():
 
         # Check whether a file was selected
         if not file or file.filename == "":
-            flash("Please select a CSV file.")
+            flash("Please select a CSV file.", "error")
             return redirect(url_for("home"))
 
         # Check file extension
         if not file.filename.lower().endswith(".csv"):
-            flash("Only CSV files are allowed.")
+            flash("Only CSV files are allowed.", "error")
             return redirect(url_for("home"))
 
         try:
@@ -90,6 +90,9 @@ def create_app():
             flash(
                 f"Successfully imported {records_inserted} sales records!"
             )
+
+        except ValueError as error:
+            flash(str(error))
 
         except Exception as error:
             flash(f"Upload failed: {error}")

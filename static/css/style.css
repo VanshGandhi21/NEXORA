@@ -355,3 +355,65 @@ body {
     flex: 1;
     min-height: 0;
 }
+
+
+/* CSV Upload Section */
+
+.upload-section {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 28px;
+}
+
+.upload-section h3 {
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+.upload-section p {
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+}
+
+.upload-section input[type="file"] {
+    color: var(--text-secondary);
+    margin-right: 15px;
+}
+
+.upload-section button {
+    background-color: var(--accent-copper);
+    color: #151515;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.upload-section button:hover {
+    background-color: var(--accent-sand);
+}
+
+
+/* Flash Messages */
+.flash-message {
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    border: 1px solid var(--border-color);
+}
+
+.flash-message.success {
+    background-color: var(--bg-card);
+    color: var(--accent-sand);
+    border-color: var(--accent-copper);
+}
+
+.flash-message.error {
+    background-color: var(--bg-card);
+    color: #E0A092;
+    border-color: #8B5147;
+}

@@ -417,3 +417,70 @@ body {
     color: #E0A092;
     border-color: #8B5147;
 }
+
+/* Flash Messages */
+.flash-message {
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    border: 1px solid var(--border-color);
+}
+
+.flash-message.success {
+    background-color: var(--bg-card);
+    color: var(--accent-sand);
+    border-color: var(--accent-copper);
+}
+
+.flash-message.error {
+    background-color: var(--bg-card);
+    color: #E0A092;
+    border-color: #8B5147;
+}
+
+/* Import History Section */
+.history-section {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 28px;
+}
+
+.history-section h3 {
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+.history-section p {
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+}
+
+.history-section table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-section th,
+.history-section td {
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.history-section th {
+    color: var(--accent-sand);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.history-section td {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.history-section tr:last-child td {
+    border-bottom: none;
+}

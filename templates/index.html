@@ -180,6 +180,38 @@
 
 </div>
 
+<!-- Import History Section -->
+<div class="history-section">
+
+    <h3>Import History</h3>
+    <p>Recently imported CSV files.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>File Name</th>
+                <th>Records Imported</th>
+                <th>Import Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in import_history %}
+            <tr>
+                <td>{{ item.filename }}</td>
+                <td>{{ item.records_imported }}</td>
+                <td>{{ item.imported_at }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">No imports found yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
 
     <!-- Chart.js library -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

@@ -1,6 +1,6 @@
 from sqlalchemy import func
 from ..database import SessionLocal
-from ..models import Product, Customer, Order
+from ..models import Product, Customer, Order, ImportBatch
 
 
 def get_dashboard_metrics():
@@ -60,6 +60,28 @@ def get_monthly_analytics():
                 "orders": row.orders
             }
             for row in results
+        ]
+
+    finally:
+        session.close()
+
+def get_import_history():
+    session = SessionLocal()
+
+    try:
+        imports = session.query(ImportBatch).order_by(
+            ImportBatch.imported_at.desc()
+        ).all()
+
+        return [
+            {
+                "filename": item.filename,
+                "records_imported": item.records_imported,
+                "imported_at": item.imported_at.strftime(
+                    "%d %b %Y, %I:%M %p"
+                )
+            }
+            for item in imports
         ]
 
     finally:

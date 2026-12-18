@@ -1,5 +1,5 @@
-
 import pandas as pd
+import numpy as np
 import hashlib
 from ..database import SessionLocal
 from ..models import SalesRecord, ImportBatch
@@ -78,6 +78,16 @@ def validate_data(data):
     data["price"] = pd.to_numeric(
         data["price"], errors="coerce"
     )
+    # Reject infinite numeric values
+    if not np.isfinite(data["quantity"]).all():
+        raise ValueError("Quantity contains invalid numeric values.")
+
+    if not np.isfinite(data["price"]).all():
+        raise ValueError("Price contains invalid numeric values.")
+    
+    # Quantity must be a whole number
+    if (data["quantity"] % 1 != 0).any():
+        raise ValueError("Quantity must be a whole number.")
 
     # Check invalid values
     if data[required_columns].isnull().any().any():

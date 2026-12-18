@@ -27,19 +27,22 @@ def create_app():
 
     from .services.analytics import (
     get_dashboard_metrics,
-    get_monthly_analytics
+    get_monthly_analytics,
+    get_import_history
 )
 
     @app.route("/")
     def home():
         metrics = get_dashboard_metrics()
         monthly_data = get_monthly_analytics()
+        import_history = get_import_history()
 
         return render_template(
             "index.html",
             metrics=metrics,
-            monthly_data=monthly_data
-    )
+            monthly_data=monthly_data,
+            import_history=import_history
+        )
 
     app.config["SECRET_KEY"] = os.getenv(
         "SECRET_KEY",
@@ -85,18 +88,18 @@ def create_app():
             data = process_csv(file_path)
 
             # Save processed records into SQLite
-            records_inserted = load_sales_data(data)
+            records_inserted = load_sales_data(data, file_path, filename)
 
             flash(
-                f"Successfully imported {records_inserted} sales records!"
+                f"Successfully imported {records_inserted} sales records!",
+                 "success"
             )
 
         except ValueError as error:
-            flash(str(error))
+            flash(str(error), "error")
 
         except Exception as error:
-            flash(f"Upload failed: {error}")
-
+            flash(f"Upload failed: {error}", "error")
         return redirect(url_for("home"))
     
     return app

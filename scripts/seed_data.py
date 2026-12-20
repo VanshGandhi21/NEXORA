@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from nexora.database import SessionLocal
 from nexora.models import Product, Customer, Order, OrderItem
@@ -96,7 +96,7 @@ def seed_orders(session):
         order = Order(
             customer_id=customer.id,
             status="completed",
-            order_date=datetime.utcnow() - timedelta(days=i * 5),
+            order_date=datetime.now(timezone.utc)- timedelta(days=i * 5),
             total_amount=0
         )
 

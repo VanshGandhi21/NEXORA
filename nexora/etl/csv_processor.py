@@ -44,8 +44,13 @@ def transform_data(data):
     data = data.drop_duplicates()
 
     # Remove extra spaces from text values
-    for column in data.select_dtypes(include="object").columns:
-        data[column] = data[column].str.strip()
+    for column in data.columns:
+        data[column] = data[column].map(
+            lambda value: value.strip()
+            if isinstance(value, str)
+            else value
+    )
+        # data[column] = data[column].str.strip()
 
     return data
 

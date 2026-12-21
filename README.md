@@ -6,6 +6,8 @@ It allows users to upload sales data through CSV files, automatically process an
 
 The project demonstrates practical concepts of **ETL (Extract, Transform, Load), data validation, database management, analytics, and software testing**.
 
+![NEXORA Dashboard](docs/images/nexora-dashboard.png)
+
 ## Features
 
 - **Sales Data Import:** Upload sales records using CSV files.

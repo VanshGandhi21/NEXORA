@@ -72,3 +72,74 @@ def test_csv_import_pipeline(test_db, tmp_path):
 
     finally:
         session.close()
+
+def test_duplicate_csv_import_rejected(test_db, tmp_path):
+
+    csv_file = tmp_path / "sales.csv"
+
+    csv_file.write_text(
+        "product_name,quantity,price\n"
+        "Laptop,2,50000\n"
+        "Mouse,3,500",
+        encoding="utf-8"
+    )
+
+    data = csv_processor.process_csv(csv_file)
+
+    # First import should succeed
+    csv_processor.load_sales_data(
+        data, csv_file, "sales.csv"
+    )
+
+    # Second import should be rejected
+    with pytest.raises(
+        ValueError,
+        match="This CSV file has already been imported"
+    ):
+        csv_processor.load_sales_data(
+            data, csv_file, "sales.csv"
+        )
+
+    session = test_db()
+
+    try:
+        records = session.query(SalesRecord).all()
+        batches = session.query(ImportBatch).all()
+
+        assert len(records) == 2
+        assert len(batches) == 1
+
+    finally:
+        session.close()
+
+def test_failed_import_rolls_back(test_db, tmp_path):
+
+    csv_file = tmp_path / "sales.csv"
+
+    csv_file.write_text(
+        "product_name,quantity,price\n"
+        "Laptop,2,50000",
+        encoding="utf-8"
+    )
+
+    data = csv_processor.process_csv(csv_file)
+
+    # First import succeeds
+    csv_processor.load_sales_data(
+        data, csv_file, "sales.csv"
+    )
+
+    # Attempt duplicate import
+    with pytest.raises(ValueError):
+        csv_processor.load_sales_data(
+            data, csv_file, "sales.csv"
+        )
+
+    session = test_db()
+
+    try:
+        assert session.query(SalesRecord).count() == 1
+        assert session.query(ImportBatch).count() == 1
+
+    finally:
+        session.close()

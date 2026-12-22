@@ -28,18 +28,21 @@ def create_app():
     from .services.analytics import (
     get_dashboard_metrics,
     get_monthly_analytics,
-    get_import_history
+    get_import_history,
+    get_monthly_growth
 )
 
     @app.route("/")
     def home():
         metrics = get_dashboard_metrics()
+        growth = get_monthly_growth()
         monthly_data = get_monthly_analytics()
         import_history = get_import_history()
 
         return render_template(
             "index.html",
             metrics=metrics,
+            growth=growth,
             monthly_data=monthly_data,
             import_history=import_history
         )

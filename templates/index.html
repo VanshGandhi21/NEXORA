@@ -99,19 +99,34 @@
                 <div class="kpi-card">
                     <p class="kpi-title">Total Revenue</p>
                     <h2>₹{{ "{:,.2f}".format(metrics.total_revenue) }}</h2>
-                    <span class="kpi-change positive">↑ 12.5% from last month</span>
+                    {% if growth.revenue_growth is not none %}
+                        <span class="kpi-change {% if growth.revenue_growth >= 0 %}positive{% else %}negative{% endif %}">
+                            {{ "↑" if growth.revenue_growth >= 0 else "↓" }}
+                            {{ growth.revenue_growth|abs }}% from last month
+                        </span>
+                    {% else %}
+                        <span class="kpi-change">No previous month data</span>
+                    {% endif %}
+
                 </div>
 
                 <div class="kpi-card">
                     <p class="kpi-title">Total Orders</p>
                     <h2>{{ "{:,}".format(metrics.total_orders) }}</h2>
-                    <span class="kpi-change positive">↑ 8.2% from last month</span>
+                    {% if growth.orders_growth is not none %}
+                        <span class="kpi-change {% if growth.orders_growth >= 0 %}positive{% else %}negative{% endif %}">
+                            {{ "↑" if growth.orders_growth >= 0 else "↓" }}
+                            {{ growth.orders_growth|abs }}% from last month
+                        </span>
+                    {% else %}
+                        <span class="kpi-change">No previous month data</span>
+                    {% endif %}
+                    
                 </div>
 
                 <div class="kpi-card">
                     <p class="kpi-title">Total Customers</p>
-                    <h2>{{ "{:,}".format(metrics.total_customers) }}</h2>
-                    <span class="kpi-change positive">↑ 6.4% from last month</span>
+                    <h2>{{ "{:,}".format(metrics.total_customers) }}</h2>                   
                 </div>
 
                 <div class="kpi-card">

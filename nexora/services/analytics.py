@@ -100,33 +100,38 @@ def get_monthly_growth():
 
         previous_month_date = now.replace(day=1) - timedelta(days=1)
         previous_month = previous_month_date.strftime("%Y-%m")
+        current_day = now.strftime("%d")
 
         # Revenue: completed orders only
         current_revenue = session.query(
             func.sum(Order.total_amount)
         ).filter(
             Order.status == "completed",
-            func.strftime("%Y-%m", Order.order_date) == current_month
+            func.strftime("%Y-%m", Order.order_date) == current_month,
+            func.strftime("%d", Order.order_date) <= current_day
         ).scalar() or 0
 
         previous_revenue = session.query(
             func.sum(Order.total_amount)
         ).filter(
             Order.status == "completed",
-            func.strftime("%Y-%m", Order.order_date) == previous_month
+            func.strftime("%Y-%m", Order.order_date) == previous_month,
+            func.strftime("%d", Order.order_date) <= current_day
         ).scalar() or 0
 
         # Orders: all orders, matching the dashboard KPI
         current_orders = session.query(
             func.count(Order.id)
         ).filter(
-            func.strftime("%Y-%m", Order.order_date) == current_month
+            func.strftime("%Y-%m", Order.order_date) == current_month,
+            func.strftime("%d", Order.order_date) <= current_day
         ).scalar() or 0
 
         previous_orders = session.query(
             func.count(Order.id)
         ).filter(
-            func.strftime("%Y-%m", Order.order_date) == previous_month
+            func.strftime("%Y-%m", Order.order_date) == previous_month,
+            func.strftime("%d", Order.order_date) <= current_day
         ).scalar() or 0
 
         def calculate_growth(current, previous):

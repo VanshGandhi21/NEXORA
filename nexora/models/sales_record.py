@@ -20,6 +20,8 @@ class SalesRecord(Base):
 
     total_amount = Column(Float, nullable=False)
 
+    sale_date = Column(DateTime, nullable=True)
+
     imported_at = Column(
         DateTime,
         default=lambda: datetime.now(timezone.utc)

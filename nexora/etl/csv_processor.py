@@ -61,7 +61,8 @@ def validate_data(data):
     required_columns = [
         "product_name",
         "quantity",
-        "price"
+        "price",
+        "sale_date"
     ]
 
     # Check required columns
@@ -83,12 +84,24 @@ def validate_data(data):
     data["price"] = pd.to_numeric(
         data["price"], errors="coerce"
     )
+
+    data["sale_date"] = pd.to_datetime(
+        data["sale_date"],
+        format="%Y-%m-%d",
+        errors="coerce"
+    )
     # Reject infinite numeric values
     if not np.isfinite(data["quantity"]).all():
         raise ValueError("Quantity contains invalid numeric values.")
 
     if not np.isfinite(data["price"]).all():
         raise ValueError("Price contains invalid numeric values.")
+
+    if data["sale_date"].isnull().any():
+        raise ValueError(
+            "Sale date contains missing or invalid dates. "
+            "Use YYYY-MM-DD format."
+        )
     
     # Quantity must be a whole number
     if (data["quantity"] % 1 != 0).any():

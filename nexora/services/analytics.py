@@ -1,5 +1,5 @@
 from datetime import datetime, timezone, timedelta
-from sqlalchemy import func
+from sqlalchemy import func, case
 from ..database import SessionLocal
 from ..models import Product, Customer, Order, ImportBatch
 
@@ -44,10 +44,13 @@ def get_monthly_analytics():
     try:
         results = session.query(
             func.strftime("%Y-%m", Order.order_date).label("month"),
-            func.sum(Order.total_amount).label("revenue"),
+            func.sum(
+                case(
+                    (Order.status == "completed", Order.total_amount),
+                    else_=0
+                )
+            ).label("revenue"),
             func.count(Order.id).label("orders")
-        ).filter(
-            Order.status == "completed"
         ).group_by(
             func.strftime("%Y-%m", Order.order_date)
         ).order_by(
@@ -87,6 +90,14 @@ def get_import_history():
 
     finally:
         session.close()
+
+def calculate_growth(current, previous):
+    if previous == 0:
+        return None
+
+    return round(
+        ((current - previous) / previous) * 100, 1
+    )
 
 
 def get_monthly_growth():
@@ -134,13 +145,7 @@ def get_monthly_growth():
             func.strftime("%d", Order.order_date) <= current_day
         ).scalar() or 0
 
-        def calculate_growth(current, previous):
-            if previous == 0:
-                return None
-
-            return round(
-                ((current - previous) / previous) * 100, 1
-            )
+        
 
         return {
             "revenue_growth": calculate_growth(

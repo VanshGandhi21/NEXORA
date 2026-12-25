@@ -26,11 +26,13 @@ def create_app():
     Base.metadata.create_all(bind=engine)
 
     from .services.analytics import (
-    get_dashboard_metrics,
-    get_monthly_analytics,
-    get_import_history,
-    get_monthly_growth
-)
+        get_dashboard_metrics,
+        get_monthly_analytics,
+        get_import_history,
+        get_monthly_growth,
+        get_imported_sales_metrics,
+        get_monthly_imported_sales
+    )
 
     @app.route("/")
     def home():
@@ -39,12 +41,17 @@ def create_app():
         monthly_data = get_monthly_analytics()
         import_history = get_import_history()
 
+        imported_sales = get_imported_sales_metrics()
+        imported_monthly_data = get_monthly_imported_sales()
+
         return render_template(
             "index.html",
             metrics=metrics,
             growth=growth,
             monthly_data=monthly_data,
-            import_history=import_history
+            import_history=import_history,
+            imported_sales=imported_sales,
+            imported_monthly_data=imported_monthly_data
         )
 
     app.config["SECRET_KEY"] = os.getenv(

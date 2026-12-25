@@ -1,6 +1,6 @@
-product_name,quantity,price
-Laptop,2,55000
-Mouse,5,500
-Keyboard,3,1200
-Monitor,1,12000
-Headphones,4,2000
+product_name,quantity,price,sale_date
+Laptop,2,55000,2026-10-15
+Mouse,5,500,2026-10-18
+Keyboard,3,1200,2026-11-05
+Monitor,1,12000,2026-11-20
+Headphones,4,2000,2026-12-02

@@ -1,7 +1,7 @@
 from datetime import datetime, timezone, timedelta
 from sqlalchemy import func, case
 from ..database import SessionLocal
-from ..models import Product, Customer, Order, ImportBatch
+from ..models import Product, Customer, Order, ImportBatch, SalesRecord
 
 
 def get_dashboard_metrics():
@@ -33,6 +33,67 @@ def get_dashboard_metrics():
             "total_customers": total_customers,
             "total_products": total_products
         }
+
+    finally:
+        session.close()
+
+def get_imported_sales_metrics():
+
+    session = SessionLocal()
+
+    try:
+        total_revenue = session.query(
+            func.sum(SalesRecord.total_amount)
+        ).scalar() or 0
+
+        total_units = session.query(
+            func.sum(SalesRecord.quantity)
+        ).scalar() or 0
+
+        total_records = session.query(
+            func.count(SalesRecord.id)
+        ).scalar()
+
+        return {
+            "total_revenue": round(total_revenue, 2),
+            "total_units": total_units,
+            "total_records": total_records
+        }
+
+    finally:
+        session.close()
+
+def get_monthly_imported_sales():
+
+    session = SessionLocal()
+
+    try:
+        results = session.query(
+            func.strftime(
+                "%Y-%m", SalesRecord.sale_date
+            ).label("month"),
+            func.sum(
+                SalesRecord.total_amount
+            ).label("revenue"),
+            func.sum(
+                SalesRecord.quantity
+            ).label("units_sold")
+        ).filter(
+            SalesRecord.sale_date.isnot(None)
+        ).group_by(
+            func.strftime("%Y-%m", SalesRecord.sale_date)
+        ).order_by(
+            func.strftime("%Y-%m", SalesRecord.sale_date)
+        ).all()
+
+        return [
+            {
+                "month": row.month,
+                "revenue": round(row.revenue or 0, 2),
+                "units_sold": row.units_sold or 0
+            }
+            for row in results
+        ]
 
     finally:
         session.close()

@@ -41,9 +41,9 @@ def test_csv_import_pipeline(test_db, tmp_path):
     csv_file = tmp_path / "sales.csv"
 
     csv_file.write_text(
-        "product_name,quantity,price\n"
-        "Laptop,2,50000\n"
-        "Mouse,3,500",
+        "product_name,quantity,price,sale_date\n"
+        "Laptop,2,50000,2026-10-15\n"
+        "Mouse,3,500,2026-10-18",
         encoding="utf-8"
     )
 
@@ -78,9 +78,9 @@ def test_duplicate_csv_import_rejected(test_db, tmp_path):
     csv_file = tmp_path / "sales.csv"
 
     csv_file.write_text(
-        "product_name,quantity,price\n"
-        "Laptop,2,50000\n"
-        "Mouse,3,500",
+        "product_name,quantity,price,sale_date\n"
+        "Laptop,2,50000,2026-10-15\n"
+        "Mouse,3,500,2026-10-18",
         encoding="utf-8"
     )
 
@@ -117,8 +117,8 @@ def test_failed_import_rolls_back(test_db, tmp_path):
     csv_file = tmp_path / "sales.csv"
 
     csv_file.write_text(
-        "product_name,quantity,price\n"
-        "Laptop,2,50000",
+        "product_name,quantity,price,sale_date\n"
+        "Laptop,2,50000,2026-10-15",
         encoding="utf-8"
     )
 

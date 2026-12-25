@@ -13,14 +13,17 @@ def test_valid_csv_data():
     data = pd.DataFrame({
         "product_name": ["Laptop", "Mouse"],
         "quantity": [2, 3],
-        "price": [50000, 500]
+        "price": [50000, 500],
+        "sale_date": ["2026-10-15", "2026-10-18"]
     })
+    
 
     result = validate_data(data)
 
     assert len(result) == 2
     assert result["product_name"].tolist() == ["Laptop", "Mouse"]
     assert result["quantity"].tolist() == [2, 3]
+    assert result["sale_date"].notna().all()
 
     import pytest
 
@@ -30,7 +33,8 @@ def test_decimal_quantity_rejected():
     data = pd.DataFrame({
         "product_name": ["Laptop"],
         "quantity": [2.5],
-        "price": [50000]
+        "price": [50000],
+        "sale_date": ["2026-10-15"]
     })
 
     with pytest.raises(ValueError, match="Quantity must be a whole number"):
@@ -41,7 +45,8 @@ def test_infinite_price_rejected():
     data = pd.DataFrame({
         "product_name": ["Laptop"],
         "quantity": [2],
-        "price": [float("inf")]
+        "price": [float("inf")],
+        "sale_date": ["2026-10-15"]
     })
 
     with pytest.raises(ValueError, match="Price contains invalid numeric values"):
@@ -51,7 +56,8 @@ def test_missing_columns_rejected():
 
     data = pd.DataFrame({
         "product_name": ["Laptop"],
-        "quantity": [2]
+        "quantity": [2],
+        "price": [50000]
     })
 
     with pytest.raises(ValueError, match="Missing required columns"):
@@ -63,7 +69,8 @@ def test_empty_product_name_rejected():
     data = pd.DataFrame({
         "product_name": ["   "],
         "quantity": [2],
-        "price": [50000]
+        "price": [50000],
+        "sale_date": ["2026-10-15"]
     })
 
     with pytest.raises(ValueError, match="Product name cannot be empty"):
@@ -74,7 +81,8 @@ def test_duplicate_rows_removed():
     data = pd.DataFrame({
         "product_name": ["Laptop", "Laptop", "Mouse"],
         "quantity": [2, 2, 3],
-        "price": [50000, 50000, 500]
+        "price": [50000, 50000, 500],
+        "sale_date": ["2026-10-15", "2026-10-15", "2026-10-18"]
     })
 
     result = transform_data(data)
@@ -87,7 +95,8 @@ def test_column_names_normalized():
     data = pd.DataFrame({
         " Product Name ": [" Laptop "],
         "Quantity ": [2],
-        " PRICE ": [50000]
+        " PRICE ": [50000],
+        " Sale Date ": ["2026-10-15"]
     })
 
     result = transform_data(data)
@@ -96,13 +105,15 @@ def test_column_names_normalized():
     assert "quantity" in result.columns
     assert "price" in result.columns
     assert result["product_name"].iloc[0] == "Laptop"
+    assert "sale_date" in result.columns
 
 def test_empty_rows_removed():
 
     data = pd.DataFrame({
         "product_name": ["Laptop", None, "Mouse"],
         "quantity": [2, None, 3],
-        "price": [50000, None, 500]
+        "price": [50000, None, 500],
+        "sale_date": ["2026-10-15", None, "2026-10-18"]
     })
 
     result = transform_data(data)
@@ -115,7 +126,9 @@ def test_csv_extraction(tmp_path):
     csv_file = tmp_path / "sales.csv"
 
     csv_file.write_text(
-        "product_name,quantity,price\nLaptop,2,50000\nMouse,3,500",
+        "product_name,quantity,price,sale_date\n"
+        "Laptop,2,50000,2026-10-15\n"
+        "Mouse,3,500,2026-10-18",
         encoding="utf-8"
     )
 
@@ -132,3 +145,27 @@ def test_empty_csv_rejected(tmp_path):
 
     with pytest.raises(ValueError):
         extract_csv(csv_file)
+
+def test_invalid_sale_date_rejected():
+
+    data = pd.DataFrame({
+        "product_name": ["Laptop"],
+        "quantity": [2],
+        "price": [50000],
+        "sale_date": ["invalid-date"]
+    })
+
+    with pytest.raises(ValueError, match="Sale date contains missing or invalid dates"):
+        validate_data(data)
+
+def test_missing_sale_date_rejected():
+
+    data = pd.DataFrame({
+        "product_name": ["Laptop"],
+        "quantity": [2],
+        "price": [50000],
+        "sale_date": [None]
+    })
+
+    with pytest.raises(ValueError, match="Sale date contains missing or invalid dates"):
+        validate_data(data)

@@ -112,7 +112,9 @@ def validate_data(data):
         raise ValueError(
             "Some required fields contain missing or invalid values."
         )
-    if data["product_name"].str.strip().eq("").any():
+    data["product_name"] = data["product_name"].astype("string").str.strip()
+
+    if data["product_name"].isna().any() or data["product_name"].eq("").any():
         raise ValueError("Product name cannot be empty.")
 
     if (data["quantity"] <= 0).any():
@@ -175,7 +177,8 @@ def load_sales_data(data, file_path, filename):
                 product_name=row["product_name"],
                 quantity=int(row["quantity"]),
                 price=float(row["price"]),
-                total_amount=float(row["quantity"] * row["price"])
+                total_amount=float(row["quantity"] * row["price"]),
+                sale_date=row["sale_date"].to_pydatetime()
             )
 
             session.add(record)

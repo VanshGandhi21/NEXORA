@@ -85,6 +85,12 @@ Open your browser and visit:
 http://127.0.0.1:5000
 ```
 
+## Environment Configuration
+
+1. Copy `.env.example` and rename the copy to `.env`.
+2. Open `.env` and generate your own `SECRET_KEY`.
+3. Keep your `.env` file private. Never upload it to GitHub.
+
 ## Running Tests
 
 Run the complete test suite using:

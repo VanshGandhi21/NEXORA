@@ -1,11 +1,12 @@
 
 from flask import Flask, render_template, request, redirect, url_for, flash
 from werkzeug.exceptions import RequestEntityTooLarge
+from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
+
 import os
 import uuid
-
-from werkzeug.utils import secure_filename
+import tempfile
 
 from .database import Base, engine
 from . import models
@@ -24,17 +25,24 @@ def create_app():
 
     project_root = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..")
-)
-
-    app.config["UPLOAD_FOLDER"] = os.path.abspath(
-        os.path.join(
-            project_root,
-            os.getenv("UPLOAD_FOLDER", "data/uploads")
-        )
     )
 
-    # Create database directory
-    os.makedirs("instance", exist_ok=True)
+    # Configure upload storage
+    if os.getenv("VERCEL") == "1":
+        app.config["UPLOAD_FOLDER"] = os.path.join(
+            tempfile.gettempdir(), "nexora_uploads"
+        )
+    else:
+        app.config["UPLOAD_FOLDER"] = os.path.abspath(
+            os.path.join(
+                project_root,
+                os.getenv("UPLOAD_FOLDER", "data/uploads")
+            )
+        )
+
+    # Create local database directory only outside Vercel
+    if os.getenv("VERCEL") != "1":
+        os.makedirs("instance", exist_ok=True)
 
     # Create database tables
     Base.metadata.create_all(bind=engine)
@@ -59,9 +67,14 @@ def create_app():
 
     app.config["SECRET_KEY"] = secret_key
 
-    app.config["MAX_CONTENT_LENGTH"] = int(
-        os.getenv("MAX_CONTENT_LENGTH", 16 * 1024 * 1024)
+    # Configure upload size
+    max_upload_size = (
+        4 * 1024 * 1024
+        if os.getenv("VERCEL") == "1"
+        else int(os.getenv("MAX_CONTENT_LENGTH", 16 * 1024 * 1024))
     )
+
+    app.config["MAX_CONTENT_LENGTH"] = max_upload_size
 
     @app.errorhandler(RequestEntityTooLarge)
     def handle_large_file(error):
@@ -119,7 +132,6 @@ def create_app():
             if not filename:
                 raise ValueError("Invalid filename.")
 
-            # Generate a unique temporary filename
             stored_filename = f"{uuid.uuid4().hex}_{filename}"
 
             file_path = os.path.join(
@@ -153,7 +165,7 @@ def create_app():
             )
 
         finally:
-            # Delete the temporary CSV after processing
+            # Delete temporary CSV after processing
             if file_path and os.path.exists(file_path):
                 try:
                     os.remove(file_path)

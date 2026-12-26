@@ -14,7 +14,6 @@
 
 <div class="dashboard-container">
 
-    <!-- Sidebar -->
     <aside class="sidebar">
 
         <div class="logo">
@@ -38,10 +37,8 @@
 
     </aside>
 
-    <!-- Main Dashboard -->
     <main class="main-content">
 
-        <!-- Header -->
         <header class="topbar">
 
             <div class="page-title">
@@ -73,15 +70,13 @@
 
         <section class="dashboard-content">
 
-            <!-- Overview -->
             <div class="content-heading">
                 <div>
                     <h1>Overview</h1>
-                    <p>Here's what's happening with your business today.</p>
+                    <p>Here's what's happening with your sales today.</p>
                 </div>
             </div>
 
-            <!-- Flash Messages -->
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
@@ -92,7 +87,7 @@
                 {% endif %}
             {% endwith %}
 
-            <!-- Existing Business KPIs -->
+            <!-- Sales KPIs -->
             <div class="kpi-grid">
 
                 <div class="kpi-card">
@@ -110,7 +105,7 @@
                 </div>
 
                 <div class="kpi-card">
-                    <p class="kpi-title">Total Orders</p>
+                    <p class="kpi-title">Total Sales Records</p>
                     <h2>{{ "{:,}".format(metrics.total_orders) }}</h2>
 
                     {% if growth.orders_growth is not none %}
@@ -124,24 +119,24 @@
                 </div>
 
                 <div class="kpi-card">
-                    <p class="kpi-title">Total Customers</p>
+                    <p class="kpi-title">Total Units Sold</p>
                     <h2>{{ "{:,}".format(metrics.total_customers) }}</h2>
                 </div>
 
                 <div class="kpi-card">
-                    <p class="kpi-title">Total Products</p>
+                    <p class="kpi-title">Unique Products</p>
                     <h2>{{ "{:,}".format(metrics.total_products) }}</h2>
                 </div>
 
             </div>
 
-            <!-- Existing Order Analytics -->
+            <!-- Sales Charts -->
             <div class="charts-grid">
 
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>Revenue Overview</h3>
-                        <span>Monthly Performance</span>
+                        <span>Monthly Sales Performance</span>
                     </div>
 
                     <div class="chart-container">
@@ -151,56 +146,12 @@
 
                 <div class="chart-card">
                     <div class="chart-header">
-                        <h3>Order Trends</h3>
-                        <span>Monthly Orders</span>
+                        <h3>Sales Trends</h3>
+                        <span>Monthly Units Sold</span>
                     </div>
 
                     <div class="chart-container">
                         <canvas id="ordersChart"></canvas>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Imported Sales Analytics -->
-            <div class="content-heading">
-                <div>
-                    <h1>Imported Sales Analytics</h1>
-                    <p>Insights from your uploaded CSV sales data.</p>
-                </div>
-            </div>
-
-            <!-- Imported Sales KPIs -->
-            <div class="kpi-grid">
-
-                <div class="kpi-card">
-                    <p class="kpi-title">Imported Revenue</p>
-                    <h2>₹{{ "{:,.2f}".format(imported_sales.total_revenue) }}</h2>
-                </div>
-
-                <div class="kpi-card">
-                    <p class="kpi-title">Units Sold</p>
-                    <h2>{{ "{:,}".format(imported_sales.total_units) }}</h2>
-                </div>
-
-                <div class="kpi-card">
-                    <p class="kpi-title">Imported Records</p>
-                    <h2>{{ "{:,}".format(imported_sales.total_records) }}</h2>
-                </div>
-
-            </div>
-
-            <!-- Imported Sales Chart -->
-            <div class="charts-grid imported-chart-grid">
-
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <h3>Imported Revenue Trends</h3>
-                        <span>Monthly CSV Sales</span>
-                    </div>
-
-                    <div class="chart-container">
-                        <canvas id="importedRevenueChart"></canvas>
                     </div>
                 </div>
 
@@ -272,15 +223,9 @@
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<!-- Existing Order Analytics Data -->
+<!-- Monthly Sales Data -->
 <div id="monthly-data"
      data-monthly='{{ monthly_data | tojson }}'
-     hidden>
-</div>
-
-<!-- New Imported Sales Analytics Data -->
-<div id="imported-monthly-data"
-     data-monthly='{{ imported_monthly_data | tojson }}'
      hidden>
 </div>
 

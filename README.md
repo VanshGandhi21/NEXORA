@@ -1,23 +1,23 @@
 # NEXORA – Sales Analytics & ETL Dashboard
 
-NEXORA is a lightweight sales analytics and data integration project built using Python, Flask, Pandas, and SQLite.
+**Live Demo:** https://nexora-bice-three.vercel.app/
 
-It allows users to upload sales data through CSV files, automatically process and validate the data, store records in a database, and view useful business insights through an interactive dashboard.
+NEXORA is a lightweight sales analytics and ETL web application built using Python, Flask, Pandas, and SQLAlchemy.
 
-The project demonstrates practical concepts of **ETL (Extract, Transform, Load), data validation, database management, analytics, and software testing**.
+It allows users to upload sales data through CSV files, automatically process and validate records, store them in a database, and explore business insights through an interactive dashboard.
 
 ![NEXORA Dashboard](docs/images/nexora-dashboard.png)
 
 ## Features
 
-- **Sales Data Import:** Upload sales records using CSV files.
-- **ETL Pipeline:** Extract, transform, and validate incoming data using Pandas.
-- **Data Validation:** Detect missing values, invalid numbers, empty product names, and duplicate records.
-- **Duplicate Import Prevention:** Uses SHA-256 hashing to prevent importing the same CSV file twice.
-- **Database Storage:** Stores processed sales records using SQLite and SQLAlchemy.
-- **Analytics Dashboard:** Displays revenue, orders, customers, and products.
-- **Monthly Analytics:** Visualizes revenue and order trends.
-- **Import History:** Tracks previously imported files and record counts.
+- **CSV Data Import:** Upload sales datasets through CSV files.
+- **ETL Pipeline:** Extract, clean, transform, and validate incoming data using Pandas.
+- **Data Validation:** Detect missing values, invalid numbers, and duplicate records.
+- **Duplicate Import Prevention:** Uses SHA-256 hashing to prevent repeated file imports.
+- **Database Management:** Stores sales records using SQLAlchemy, SQLite locally, and Neon PostgreSQL in production.
+- **Analytics Dashboard:** Displays total revenue, sales records, units sold, and unique products.
+- **Monthly Analytics:** Visualizes revenue and units sold trends.
+- **Import History:** Tracks uploaded files and imported record counts.
 - **Automated Testing:** Includes unit and integration tests using pytest.
 
 ## Tech Stack
@@ -25,75 +25,59 @@ The project demonstrates practical concepts of **ETL (Extract, Transform, Load),
 | Technology | Purpose |
 |---|---|
 | Python | Core programming language |
-| Flask | Web application framework |
+| Flask | Web framework |
 | Pandas | CSV processing and data transformation |
-| SQLite | Lightweight relational database |
-| SQLAlchemy | Database operations and ORM |
-| HTML & CSS | Dashboard structure and styling |
-| JavaScript | Dashboard interactivity |
-| Chart.js | Revenue and order visualizations |
-| Pytest | Unit and integration testing |
+| SQLAlchemy | Database operations |
+| SQLite | Local database |
+| Neon PostgreSQL | Production database |
+| HTML & CSS | Dashboard interface |
+| JavaScript | Dashboard functionality |
+| Chart.js | Data visualization |
+| Pytest | Automated testing |
+| Vercel | Deployment |
 
 ## Project Architecture
 
-NEXORA follows a simple ETL architecture:
+NEXORA follows an ETL workflow:
 
-1. **Extract:** Read sales data from uploaded CSV files.
-2. **Transform:** Clean, standardize, and validate the data.
-3. **Load:** Store validated records in the SQLite database.
+1. **Extract:** Read uploaded CSV files.
+2. **Transform:** Clean and validate sales data.
+3. **Load:** Store validated records in the database.
 4. **Analyze:** Calculate sales metrics and monthly trends.
-5. **Visualize:** Display insights through the Flask dashboard.
+5. **Visualize:** Present insights through an interactive dashboard.
 
-## Installation & Setup
+## Run Locally
 
-### 1. Clone the repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/VanshGandhi21/NEXORA.git
 cd NEXORA
 ```
 
-### 2. Create a virtual environment
+Create and activate a virtual environment:
 
 ```bash
 python -m venv venv
 ```
 
-### 3. Activate the virtual environment
-
-**Windows PowerShell:**
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### 4. Install dependencies
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Run the application
+Configure your environment using `.env.example` and your own local database settings.
+
+Run the application:
 
 ```bash
 python run.py
 ```
 
-Open your browser and visit:
+Open `http://127.0.0.1:5000` in your browser.
 
-```text
-http://127.0.0.1:5000
-```
-
-## Environment Configuration
-
-1. Copy `.env.example` and rename the copy to `.env`.
-2. Open `.env` and generate your own `SECRET_KEY`.
-3. Keep your `.env` file private. Never upload it to GitHub.
-
-## Running Tests
-
-Run the complete test suite using:
+## Run Tests
 
 ```bash
 python -m pytest -v

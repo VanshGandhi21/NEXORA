@@ -309,6 +309,10 @@ body {
     margin-top: 30px;
 }
 
+.imported-chart-grid {
+    grid-template-columns: 1fr;
+}
+
 .chart-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);

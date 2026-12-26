@@ -1,14 +1,16 @@
-# from sqlalchemy import func
-# from .database import SessionLocal
+
 from flask import Flask, render_template, request, redirect, url_for, flash
+from werkzeug.exceptions import RequestEntityTooLarge
 from dotenv import load_dotenv
 import os
-from .database import Base, engine
-from . import models
-import os
+import uuid
+
 from werkzeug.utils import secure_filename
 
+from .database import Base, engine
+from . import models
 from .etl.csv_processor import process_csv, load_sales_data
+
 
 def create_app():
     load_dotenv()
@@ -18,11 +20,12 @@ def create_app():
         template_folder="../templates",
         static_folder="../static",
         static_url_path="/static"
-)
-        # Create database directory if it doesn't exist
+    )
+
+    # Create database directory
     os.makedirs("instance", exist_ok=True)
 
-    # Create all database tables
+    # Create database tables
     Base.metadata.create_all(bind=engine)
 
     from .services.analytics import (
@@ -33,6 +36,26 @@ def create_app():
         get_imported_sales_metrics,
         get_monthly_imported_sales
     )
+
+    secret_key = os.getenv("SECRET_KEY")
+    app_env = os.getenv("APP_ENV", "development").lower()
+
+    if not secret_key:
+        if app_env == "production":
+            raise RuntimeError("SECRET_KEY must be set in production.")
+
+        secret_key = "nexora-development-key"
+
+    app.config["SECRET_KEY"] = secret_key
+
+    app.config["MAX_CONTENT_LENGTH"] = int(
+        os.getenv("MAX_CONTENT_LENGTH", 16 * 1024 * 1024)
+    )
+
+    @app.errorhandler(RequestEntityTooLarge)
+    def handle_large_file(error):
+        flash("File is too large. Maximum allowed size is 16 MB.", "error")
+        return redirect(url_for("home"))
 
     @app.route("/")
     def home():
@@ -54,30 +77,22 @@ def create_app():
             imported_monthly_data=imported_monthly_data
         )
 
-    app.config["SECRET_KEY"] = os.getenv(
-        "SECRET_KEY",
-        "nexora-development-key"
-    )
-
-
-
     @app.route("/upload", methods=["POST"])
     def upload_csv():
 
         file = request.files.get("file")
 
-        # Check whether a file was selected
         if not file or file.filename == "":
             flash("Please select a CSV file.", "error")
             return redirect(url_for("home"))
 
-        # Check file extension
         if not file.filename.lower().endswith(".csv"):
             flash("Only CSV files are allowed.", "error")
             return redirect(url_for("home"))
 
+        file_path = None
+
         try:
-            # Create upload folder
             project_root = os.path.abspath(
                 os.path.join(os.path.dirname(__file__), "..")
             )
@@ -88,28 +103,54 @@ def create_app():
 
             os.makedirs(upload_folder, exist_ok=True)
 
-            # Save uploaded file safely
             filename = secure_filename(file.filename)
-            file_path = os.path.join(upload_folder, filename)
+
+            if not filename:
+                raise ValueError("Invalid filename.")
+
+            # Generate a unique temporary filename
+            stored_filename = f"{uuid.uuid4().hex}_{filename}"
+
+            file_path = os.path.join(
+                upload_folder, stored_filename
+            )
 
             file.save(file_path)
 
             # Run ETL pipeline
             data = process_csv(file_path)
 
-            # Save processed records into SQLite
-            records_inserted = load_sales_data(data, file_path, filename)
+            records_inserted = load_sales_data(
+                data,
+                file_path,
+                filename
+            )
 
             flash(
                 f"Successfully imported {records_inserted} sales records!",
-                 "success"
+                "success"
             )
 
         except ValueError as error:
             flash(str(error), "error")
 
-        except Exception as error:
-            flash(f"Upload failed: {error}", "error")
+        except Exception:
+            app.logger.exception("CSV upload failed.")
+            flash(
+                "Upload failed due to an unexpected error.",
+                "error"
+            )
+
+        finally:
+            # Delete the temporary CSV after processing
+            if file_path and os.path.exists(file_path):
+                try:
+                    os.remove(file_path)
+                except OSError:
+                    app.logger.exception(
+                        "Could not delete temporary uploaded CSV."
+                    )
+
         return redirect(url_for("home"))
-    
+
     return app

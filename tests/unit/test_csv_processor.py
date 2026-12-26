@@ -169,3 +169,37 @@ def test_missing_sale_date_rejected():
 
     with pytest.raises(ValueError, match="Sale date contains missing or invalid dates"):
         validate_data(data)
+
+def test_csv_with_only_empty_rows_rejected():
+
+    data = pd.DataFrame({
+        "product_name": [None, None],
+        "quantity": [None, None],
+        "price": [None, None],
+        "sale_date": [None, None]
+    })
+
+    with pytest.raises(
+        ValueError,
+        match="CSV file contains no valid records"
+    ):
+        transform_data(data)
+
+def test_duplicate_column_names_rejected():
+
+    data = pd.DataFrame(
+        [["Laptop", "Mouse", 2, 50000, "2026-10-15"]],
+        columns=[
+            "Product Name",
+            "product_name",
+            "quantity",
+            "price",
+            "sale_date"
+        ]
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="duplicate column names after normalization"
+    ):
+        transform_data(data)

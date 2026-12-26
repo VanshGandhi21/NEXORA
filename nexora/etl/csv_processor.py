@@ -22,6 +22,12 @@ def extract_csv(file_path):
     except pd.errors.ParserError:
         raise ValueError("Unable to read the CSV file. Please check its format.")
 
+    except UnicodeDecodeError:
+        raise ValueError(
+            "Unable to read the CSV file encoding. "
+            "Please save it as UTF-8 and try again."
+        )
+
 
 
 def transform_data(data):
@@ -37,11 +43,19 @@ def transform_data(data):
         .str.replace(" ", "_")
     )
 
+    if data.columns.duplicated().any():
+        raise ValueError(
+            "CSV contains duplicate column names after normalization."
+        )
+
     # Remove completely empty rows
     data = data.dropna(how="all")
 
     # Remove duplicate rows
     data = data.drop_duplicates()
+
+    if data.empty:
+        raise ValueError("The CSV file contains no valid records.")
 
     # Remove extra spaces from text values
     for column in data.columns:

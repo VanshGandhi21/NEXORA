@@ -1,6 +1,6 @@
 import pytest
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from nexora.database import Base
@@ -112,25 +112,38 @@ def test_duplicate_csv_import_rejected(test_db, tmp_path):
     finally:
         session.close()
 
-def test_failed_import_rolls_back(test_db, tmp_path):
+def test_failed_import_rolls_back(test_db, tmp_path, monkeypatch):
 
     csv_file = tmp_path / "sales.csv"
 
     csv_file.write_text(
         "product_name,quantity,price,sale_date\n"
-        "Laptop,2,50000,2026-10-15",
+        "Laptop,2,50000,2026-10-15\n",
         encoding="utf-8"
     )
 
     data = csv_processor.process_csv(csv_file)
 
-    # First import succeeds
-    csv_processor.load_sales_data(
-        data, csv_file, "sales.csv"
+    def failing_session():
+        session = test_db()
+
+        def fail_after_flush(session, flush_context):
+            raise RuntimeError("Simulated database failure")
+
+        event.listen(session, "after_flush", fail_after_flush)
+
+        return session
+
+    monkeypatch.setattr(
+        csv_processor,
+        "SessionLocal",
+        failing_session
     )
 
-    # Attempt duplicate import
-    with pytest.raises(ValueError):
+    with pytest.raises(
+        RuntimeError,
+        match="Simulated database failure"
+    ):
         csv_processor.load_sales_data(
             data, csv_file, "sales.csv"
         )
@@ -138,8 +151,8 @@ def test_failed_import_rolls_back(test_db, tmp_path):
     session = test_db()
 
     try:
-        assert session.query(SalesRecord).count() == 1
-        assert session.query(ImportBatch).count() == 1
+        assert session.query(SalesRecord).count() == 0
+        assert session.query(ImportBatch).count() == 0
 
     finally:
         session.close()

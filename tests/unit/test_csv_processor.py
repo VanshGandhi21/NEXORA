@@ -203,3 +203,20 @@ def test_duplicate_column_names_rejected():
         match="duplicate column names after normalization"
     ):
         transform_data(data)
+
+def test_invalid_csv_encoding_rejected(monkeypatch):
+
+    def raise_encoding_error(*args, **kwargs):
+        raise UnicodeDecodeError(
+            "utf-8",
+            b"\xff",
+            0,
+            1,
+            "invalid start byte"
+        )
+
+    monkeypatch.setattr(pd, "read_csv", raise_encoding_error)
+
+    with pytest.raises(ValueError, match="encoding"):
+        extract_csv("invalid.csv")
+        

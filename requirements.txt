@@ -4,6 +4,7 @@ Flask>=3.1,<4.0
 
 # Data processing
 pandas>=2.2,<4.0
+numpy>=2.0,<3.0
 
 # Database operations
 SQLAlchemy>=2.0,<3.0
@@ -15,4 +16,4 @@ python-dotenv>=1.0,<2.0
 pytest>=8.0,<10.0
 
 # Production server
-# gunicorn>=23.0,<24.0
+# Gunicorn will be added after selecting the hosting platform.

@@ -22,6 +22,17 @@ def create_app():
         static_url_path="/static"
     )
 
+    project_root = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..")
+)
+
+    app.config["UPLOAD_FOLDER"] = os.path.abspath(
+        os.path.join(
+            project_root,
+            os.getenv("UPLOAD_FOLDER", "data/uploads")
+        )
+    )
+
     # Create database directory
     os.makedirs("instance", exist_ok=True)
 
@@ -54,7 +65,13 @@ def create_app():
 
     @app.errorhandler(RequestEntityTooLarge)
     def handle_large_file(error):
-        flash("File is too large. Maximum allowed size is 16 MB.", "error")
+        max_size_mb = app.config["MAX_CONTENT_LENGTH"] / (1024 * 1024)
+
+        flash(
+            f"File is too large. Maximum allowed size is {max_size_mb:g} MB.",
+            "error"
+        )
+
         return redirect(url_for("home"))
 
     @app.route("/")
@@ -93,13 +110,7 @@ def create_app():
         file_path = None
 
         try:
-            project_root = os.path.abspath(
-                os.path.join(os.path.dirname(__file__), "..")
-            )
-
-            upload_folder = os.path.join(
-                project_root, "data", "uploads"
-            )
+            upload_folder = app.config["UPLOAD_FOLDER"]
 
             os.makedirs(upload_folder, exist_ok=True)
 
